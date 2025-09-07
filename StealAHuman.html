@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Suggestions</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      overflow: hidden;
+    }.container {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  text-align: center;
+  width: 400px;
+  animation: fadeIn 1s ease forwards;
+}
+
+h1 {
+  color: #fff;
+  font-size: 2rem;
+  margin-bottom: 20px;
+  animation: float 3s ease-in-out infinite;
+}
+
+textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  resize: none;
+  font-size: 1rem;
+  outline: none;
+  margin-bottom: 15px;
+}
+
+button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #4cafef;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  background: #3498db;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.message {
+  margin-top: 15px;
+  font-size: 0.9rem;
+  color: #fff;
+  display: none;
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Game Suggestions</h1>
+    <textarea id="suggestion" rows="5" placeholder="Type your game suggestion..."></textarea>
+    <br>
+    <button onclick="sendSuggestion()">Submit</button>
+    <div class="message" id="message">Suggestion sent! ✅</div>
+  </div>  <script>
+    async function sendSuggestion() {
+      const suggestion = document.getElementById("suggestion").value.trim();
+      const messageBox = document.getElementById("message");
+
+      if (!suggestion) {
+        messageBox.style.display = "block";
+        messageBox.innerText = "⚠️ Please type a suggestion first!";
+        return;
+      }
+
+      const webhookUrl = "https://discord.com/api/webhooks/1411440114650841249/NMooKTJ4ByM3kOk1qLPQZADQ4wCe5VocLC1kBBPxRtQQH37d6LA-XKHT0PXWXT9eWkjs";
+
+      const payload = {
+        content: "@everyone new game suggestion!",
+        embeds: [
+          {
+            title: "📩 New Suggestion",
+            description: suggestion,
+            color: 0x4cafef,
+            footer: {
+              text: "Game Suggestions System"
+            },
+            timestamp: new Date()
+          }
+        ]
+      };
+
+      try {
+        await fetch(webhookUrl, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        document.getElementById("suggestion").value = "";
+        messageBox.style.display = "block";
+        messageBox.innerText = "✅ Suggestion sent!";
+        setTimeout(() => { messageBox.style.display = "none"; }, 3000);
+      } catch (error) {
+        messageBox.style.display = "block";
+        messageBox.innerText = "❌ Failed to send suggestion.";
+      }
+    }
+  </script></body>
+</html>
