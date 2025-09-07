@@ -85,7 +85,6 @@ button:hover {
     <button onclick="sendSuggestion()">Submit</button>
     <div class="message" id="message">Suggestion sent! ✅</div>
   </div>  <script>
-    // Base blocked words
     const blockedWords = [
       "admin", "give me admin", "i want admin", "owner", "co-owner",
       "fuck", "fuk", "fyck", "f@ck", "f*ck",
@@ -97,7 +96,6 @@ button:hover {
       "nigger", "nigga", "ni99er", "niqqa"
     ];
 
-    // Character replacements for leetspeak normalization
     function normalizeLeetspeak(text) {
       return text.toLowerCase()
         .replace(/@/g, "a")
@@ -115,88 +113,114 @@ button:hover {
 
     function containsBlockedWord(text) {
       const normalized = normalizeLeetspeak(text);
-      for (let word of blockedWords) {
-        if (normalized.includes(word)) return true;
-      }
-      return false;
+      return blockedWords.some(word => normalized.includes(word));
     }
 
     function looksLikeNonsense(text) {
-      // Too short
-      if (text.length < 5) return true;
-
-      // Too many consonants in a row (like skdlmsn)
-      if (/[^aeiou\s]{5,}/i.test(text)) return true;
-
-      // Random mixed casing like "aSdFJKl"
+      if (text.length < 3) return true;
+      if (/[^aeiou\s]{6,}/i.test(text)) return true;
       if (/[A-Z]{2,}[a-z]{2,}[A-Z]{2,}/.test(text)) return true;
-
-      // No dictionary words (simple list)
-      const commonWords = ["game", "mode", "idea", "add", "remove", "new", "map", "weapon", "npc", "enemy", "quest", "fun", "feature"];
-      const lower = text.toLowerCase();
-      if (!commonWords.some(word => lower.includes(word))) return true;
-
       return false;
     }
 
+    function getCooldown() {
+      const cooldown = localStorage.getItem('suggestionCooldown');
+      return cooldown ? parseInt(cooldown) : 0;
+    }
+
+    function setCooldown(minutes) {
+      const until = Date.now() + minutes * 60 * 1000;
+      localStorage.setItem('suggestionCooldown', until);
+    }
+
+    function getBlockedCount() {
+      return parseInt(localStorage.getItem('blockedCount') || '0');
+    }
+
+    function increaseBlockedCount() {
+      let count = getBlockedCount() + 1;
+      localStorage.setItem('blockedCount', count);
+      if (count >= 5) {
+        setCooldown(5);
+        localStorage.setItem('blockedCount', 0);
+      }
+    }
+
+    function formatTime(ms) {
+      const totalSeconds = Math.ceil(ms / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
     async function sendSuggestion() {
-      const suggestion = document.getElementById("suggestion").value.trim();
-      const messageBox = document.getElementById("message");
+      const suggestion = document.getElementById('suggestion').value.trim();
+      const messageBox = document.getElementById('message');
+
+      const cooldownUntil = getCooldown();
+      if (cooldownUntil > Date.now()) {
+        const timeLeft = formatTime(cooldownUntil - Date.now());
+        messageBox.style.display = 'block';
+        messageBox.innerText = `❌ You’re on cooldown. Wait ${timeLeft}`;
+        return;
+      }
 
       if (!suggestion) {
-        messageBox.style.display = "block";
-        messageBox.innerText = "⚠️ Please type a suggestion first!";
+        messageBox.style.display = 'block';
+        messageBox.innerText = '⚠️ Please type a suggestion first!';
         return;
       }
 
-      // Block swears / admin begging (with leetspeak handling)
       if (containsBlockedWord(suggestion)) {
-        messageBox.style.display = "block";
-        messageBox.innerText = "❌ Your suggestion contains blocked words!";
+        increaseBlockedCount();
+        messageBox.style.display = 'block';
+        messageBox.innerText = '❌ Your suggestion contains blocked words!';
         return;
       }
 
-      // Block nonsense
       if (looksLikeNonsense(suggestion)) {
-        messageBox.style.display = "block";
-        messageBox.innerText = "❌ Your suggestion looks like nonsense!";
+        messageBox.style.display = 'block';
+        messageBox.innerText = '❌ Your suggestion looks like nonsense!';
         return;
       }
 
-      const webhookUrl = "https://discord.com/api/webhooks/1411440114650841249/NMooKTJ4ByM3kOk1qLPQZADQ4wCe5VocLC1kBBPxRtQQH37d6LA-XKHT0PXWXT9eWkjs";
-
+      const webhookUrl = 'https://discord.com/api/webhooks/1411440114650841249/NMooKTJ4ByM3kOk1qLPQZADQ4wCe5VocLC1kBBPxRtQQH37d6LA-XKHT0PXWXT9eWkjs';
       const payload = {
-        content: "@everyone new game suggestion!",
-        embeds: [
-          {
-            title: "📩 New Suggestion",
-            description: suggestion,
-            color: 0x4cafef,
-            footer: {
-              text: "Game Suggestions System"
-            },
-            timestamp: new Date()
-          }
-        ]
+        content: '@everyone new game suggestion!',
+        embeds: [{
+          title: '📩 New Suggestion',
+          description: suggestion,
+          color: 0x4cafef,
+          footer: { text: 'Game Suggestions System' },
+          timestamp: new Date()
+        }]
       };
 
       try {
         await fetch(webhookUrl, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
 
-        document.getElementById("suggestion").value = "";
-        messageBox.style.display = "block";
-        messageBox.innerText = "✅ Suggestion sent!";
-        setTimeout(() => { messageBox.style.display = "none"; }, 3000);
+        document.getElementById('suggestion').value = '';
+        messageBox.style.display = 'block';
+        messageBox.innerText = '✅ Suggestion sent!';
+        setTimeout(() => { messageBox.style.display = 'none'; }, 3000);
       } catch (error) {
-        messageBox.style.display = "block";
-        messageBox.innerText = "❌ Failed to send suggestion.";
+        messageBox.style.display = 'block';
+        messageBox.innerText = '❌ Failed to send suggestion.';
       }
     }
+
+    setInterval(() => {
+      const cooldownUntil = getCooldown();
+      const messageBox = document.getElementById('message');
+      if (cooldownUntil > Date.now()) {
+        const timeLeft = formatTime(cooldownUntil - Date.now());
+        messageBox.style.display = 'block';
+        messageBox.innerText = `❌ You’re on cooldown. Wait ${timeLeft}`;
+      }
+    }, 1000);
   </script></body>
 </html>
