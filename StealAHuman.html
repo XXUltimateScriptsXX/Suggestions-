@@ -85,7 +85,41 @@ button:hover {
     <button onclick="sendSuggestion()">Submit</button>
     <div class="message" id="message">Suggestion sent! ✅</div>
   </div>  <script>
-    const blockedWords = ["admin", "give me admin", "i want admin", "owner", "co-owner", "fuck", "shit", "bitch", "asshole", "nigger", "cunt", "bastard"];
+    // Base blocked words
+    const blockedWords = [
+      "admin", "give me admin", "i want admin", "owner", "co-owner",
+      "fuck", "fuk", "fyck", "f@ck", "f*ck",
+      "shit", "sh1t", "sh!t",
+      "bitch", "b1tch", "bi7ch",
+      "asshole", "a$$hole",
+      "cunt", "kuntt",
+      "bastard",
+      "nigger", "nigga", "ni99er", "niqqa"
+    ];
+
+    // Character replacements for leetspeak normalization
+    function normalizeLeetspeak(text) {
+      return text.toLowerCase()
+        .replace(/@/g, "a")
+        .replace(/!/g, "i")
+        .replace(/1/g, "i")
+        .replace(/3/g, "e")
+        .replace(/4/g, "a")
+        .replace(/5/g, "s")
+        .replace(/\$/g, "s")
+        .replace(/7/g, "t")
+        .replace(/0/g, "o")
+        .replace(/9/g, "g")
+        .replace(/y/g, "i");
+    }
+
+    function containsBlockedWord(text) {
+      const normalized = normalizeLeetspeak(text);
+      for (let word of blockedWords) {
+        if (normalized.includes(word)) return true;
+      }
+      return false;
+    }
 
     function looksLikeNonsense(text) {
       // Too short
@@ -115,16 +149,14 @@ button:hover {
         return;
       }
 
-      // Check for blocked words
-      for (let word of blockedWords) {
-        if (suggestion.toLowerCase().includes(word)) {
-          messageBox.style.display = "block";
-          messageBox.innerText = "❌ Your suggestion contains blocked words!";
-          return;
-        }
+      // Block swears / admin begging (with leetspeak handling)
+      if (containsBlockedWord(suggestion)) {
+        messageBox.style.display = "block";
+        messageBox.innerText = "❌ Your suggestion contains blocked words!";
+        return;
       }
 
-      // Check for nonsense
+      // Block nonsense
       if (looksLikeNonsense(suggestion)) {
         messageBox.style.display = "block";
         messageBox.innerText = "❌ Your suggestion looks like nonsense!";
