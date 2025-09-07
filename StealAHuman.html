@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,68 +14,69 @@
       align-items: center;
       margin: 0;
       overflow: hidden;
-    }.container {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  padding: 30px;
-  border-radius: 20px;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
-  text-align: center;
-  width: 400px;
-  animation: fadeIn 1s ease forwards;
-}
+    }
 
-h1 {
-  color: #fff;
-  font-size: 2rem;
-  margin-bottom: 20px;
-  animation: float 3s ease-in-out infinite;
-}
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 400px;
+      animation: fadeIn 1s ease forwards;
+    }
 
-textarea {
-  width: 100%;
-  padding: 12px;
-  border-radius: 10px;
-  border: none;
-  resize: none;
-  font-size: 1rem;
-  outline: none;
-  margin-bottom: 15px;
-}
+    h1 {
+      color: #fff;
+      font-size: 2rem;
+      margin-bottom: 20px;
+      animation: float 3s ease-in-out infinite;
+    }
 
-button {
-  padding: 12px 20px;
-  border: none;
-  border-radius: 10px;
-  background: #4cafef;
-  color: #fff;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.3s;
-}
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      resize: none;
+      font-size: 1rem;
+      outline: none;
+      margin-bottom: 15px;
+    }
 
-button:hover {
-  transform: scale(1.05);
-  background: #3498db;
-}
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #4cafef;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s;
+    }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+    button:hover {
+      transform: scale(1.05);
+      background: #3498db;
+    }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-.message {
-  margin-top: 15px;
-  font-size: 0.9rem;
-  color: #fff;
-  display: none;
-}
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
 
+    .message {
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: #fff;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -84,7 +86,9 @@ button:hover {
     <br>
     <button onclick="sendSuggestion()">Submit</button>
     <div class="message" id="message">Suggestion sent! ✅</div>
-  </div>  <script>
+  </div>
+
+  <script>
     const blockedWords = [
       "admin", "give me admin", "i want admin", "owner", "co-owner",
       "fuck", "fuk", "fyck", "f@ck", "f*ck",
@@ -222,5 +226,6 @@ button:hover {
         messageBox.innerText = `❌ You’re on cooldown. Wait ${timeLeft}`;
       }
     }, 1000);
-  </script></body>
+  </script>
+</body>
 </html>
